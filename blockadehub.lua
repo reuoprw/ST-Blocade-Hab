@@ -5,11 +5,10 @@ local VIM = game:GetService("VirtualInputManager")
 local VU = game:GetService("VirtualUser")
 local CoolPlr = game.Players.LocalPlayer
 
-local Turn, AttackTurn, EspTurn, AfkTurn, AutoReadyTurn, AutoETurn, AutoChristmas, AutoAstro = false, false, false, false, false, false, false, false
+local Turn, AttackTurn, EspTurn, AfkTurn, AutoReadyTurn, AutoChristmas, AutoAstro = false, false, false, false, false, false, false
 local OpenKey = Enum.KeyCode.LeftAlt
-local ChangingKey, Dropped = false, false
+local ChangingKey = false
 local CurrentLang = "Русский"
-local lastESpam = 0
 
 -- Список предметов из скриншотов
 local AstroItems = {
@@ -20,14 +19,27 @@ local AstroItems = {
     "Obliterator Blaster", "Obliterator Spinner", "Specialist Cannon"
 }
 
+-- Таблица для хранения состояния мульти-выбора "Авто Кнопки"
+local SelectedKeys = {
+    X = false, T = false, F = false, H = false, Y = false, 
+    G = false, v = false, B = false, Z = false, R = false, 
+    E = false, Q = false
+}
+
 -- КД ДЛЯ ФАРМА
 local FarmDelay = 5 
 local EnemyDetectedTime = 0
 local WaitingForFarm = false
 
+-- СЛОВАРЬ ПЕРЕВОДОВ СЕМЬ ЯЗЫКОВ
 local Langs = {
-    ["Русский"] = { Title = "BLOCKADE HUB", FarmT = "⚔️ Фарм", VisT = "👁️ Визуалы", SettT = "⚙️ Настройки", AFarm = "АВТО ФАРМ", AAtk = "АВТО АТАКА", ESP = "ВКЛЮЧИТЬ ESP", Bind = "КЛАВИША", Lang = "ЯЗЫК", AFK = "АНТИ-АФК", AReady = "АВТО ГОТОВНОСТЬ", AETxt = "АВТО [E]", AXmas = "АВТО РОЖДЕСТВО", AAstro = "ТП К ПРЕДМЕТАМ" },
-    ["English"] = { Title = "BLOCKADE HUB", FarmT = "⚔️ Farm", VisT = "👁️ Visuals", SettT = "⚙️ Settings", AFarm = "AUTO FARM", AAtk = "AUTO ATTACK", ESP = "ENABLE ESP", Bind = "KEYBIND", Lang = "LANGUAGE", AFK = "ANTI-AFK", AReady = "AUTO READY", AETxt = "AUTO [E]", AXmas = "AUTO XMAS", AAstro = "TP TO ITEMS" }
+    ["Русский"] = { Title = "BLOCKADE HUB", FarmT = "⚔️ Фарм", VisT = "👁️ Визуалы", SettT = "⚙️ Настройки", AFarm = "АВТО ФАРМ", AAtk = "АВТО АТАКА", ESP = "ВКЛЮЧИТЬ ESP", Bind = "КЛАВИША", Lang = "ЯЗЫК", AFK = "АНТИ-АФК", AReady = "АВТО ГОТОВНОСТЬ", AXmas = "АВТО РОЖДЕСТВО", AAstro = "ТП К ПРЕДМЕТАМ", ABtn = "АВТО КНОПКА ▼" },
+    ["English"] = { Title = "BLOCKADE HUB", FarmT = "⚔️ Farm", VisT = "👁️ Visuals", SettT = "⚙️ Settings", AFarm = "AUTO FARM", AAtk = "AUTO ATTACK", ESP = "ENABLE ESP", Bind = "KEYBIND", Lang = "LANGUAGE", AFK = "ANTI-AFK", AReady = "AUTO READY", AXmas = "AUTO XMAS", AAstro = "TP TO ITEMS", ABtn = "AUTO BUTTON ▼" },
+    ["Українська"] = { Title = "BLOCKADE HUB", FarmT = "⚔️ Фарм", VisT = "👁️ Візуали", SettT = "⚙️ Налаштування", AFarm = "АВТО ФАРМ", AAtk = "АВТО АТАКА", ESP = "УВІМКНУТИ ESP", Bind = "КЛАВІША", Lang = "МОВА", AFK = "АНТИ-AFK", AReady = "АВТО ГОТОВНІСТЬ", AXmas = "АВТО РІЗДВО", AAstro = "ТП ДО ПРЕДМЕТІВ", ABtn = "АВТО КНОПКА ▼" },
+    ["Español"] = { Title = "BLOCKADE HUB", FarmT = "⚔️ Farm", VisT = "👁️ Visuales", SettT = "⚙️ Ajustes", AFarm = "AUTO FARM", AAtk = "AUTO ATAQUE", ESP = "ACTIVAR ESP", Bind = "TECLA", Lang = "IDIOMA", AFK = "ANTI-AFK", AReady = "AUTO LISTO", AXmas = "AUTO NAVIDAD", AAstro = "TP A OBJETOS", ABtn = "AUTO BOTÓN ▼" },
+    ["Deutsch"] = { Title = "BLOCKADE HUB", FarmT = "⚔️ Farmen", VisT = "👁️ Visuelle", SettT = "⚙️ Nastellungen", AFarm = "AUTO FARM", AAtk = "AUTO ANGRIFF", ESP = "ESP AKTIVIEREN", Bind = "TASTE", Lang = "SPRACHE", AFK = "ANTI-AFK", AReady = "AUTO BEREIT", AXmas = "AUTO WEIHNACHTEN", AAstro = "TP ZU ITEMS", ABtn = "AUTO TASTE ▼" },
+    ["Français"] = { Title = "BLOCKADE HUB", FarmT = "⚔️ Ferme", VisT = "👁️ Visuels", SettT = "⚙️ Réglages", AFarm = "AUTO FARM", AAtk = "AUTO ATTAQUE", ESP = "ACTIVER ESP", Bind = "TOUCHE", Lang = "LANGUE", AFK = "ANTI-AFK", AReady = "AUTO PRÊT", AXmas = "AUTO NOËL", AAstro = "TP AUX OBJETS", ABtn = "AUTO BOUTON ▼" },
+    ["Türkçe"] = { Title = "BLOCKADE HUB", FarmT = "⚔️ Farm", VisT = "👁️ Görseller", SettT = "⚙️ Ayarlar", AFarm = "OTO FARM", AAtk = "OTO SALDIRI", ESP = "ESP AÇ", Bind = "TUŞ ATAMASI", Lang = "DİL", AFK = "ANTI-AFK", AReady = "OTO HAZIR", AXmas = "OTO NOEL", AAstro = "EŞYALARA TP", ABtn = "OTO BUTON ▼" }
 }
 
 local function makeDraggable(frame)
@@ -49,7 +61,7 @@ local function makeDraggable(frame)
     end)
 end
 
--- 🛡️ АНТИ-АФК (Новый)
+-- 🛡️ АНТИ-АФК
 for _, v in pairs(getconnections(CoolPlr.Idled)) do v:Disable() end
 task.spawn(function()
     while task.wait(25) do
@@ -89,12 +101,80 @@ task.spawn(function()
                         if found then
                             local targetPos = v:IsA("Model") and v:GetPivot() or v.CFrame
                             hrp.CFrame = targetPos
-                            task.wait(0.5) -- Время постоять в предмете
+                            task.wait(0.5)
                             break 
                         end
                     end
                 end
             end)
+        end
+    end
+end)
+
+-- 🔍 ОПТИМИЗИРОВАННЫЙ ПОИСК ЗОНЫ ГОТОВНОСТИ
+local cachedZone = nil
+task.spawn(function()
+    while true do
+        task.wait(2)
+        if AutoReadyTurn and (not cachedZone or not cachedZone:IsDescendantOf(workspace)) then
+            cachedZone = nil
+            local maps = workspace:FindFirstChild("Maps") or workspace:FindFirstChild("Map")
+            local targetFolder = maps or workspace
+            
+            for _, v in pairs(targetFolder:GetChildren()) do
+                if v:IsA("BasePart") and (v.Name:lower():find("ready") or v.Name:lower():find("zone")) then
+                    cachedZone = v; break
+                end
+            end
+            
+            if not cachedZone then
+                for _, v in pairs(workspace:GetDescendants()) do
+                    if v:IsA("BasePart") and (v.Name:lower():find("ready") or v.Name:lower():find("zone")) then
+                        cachedZone = v; break
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- 🚀 ЧИСТЫЙ ТП В ЗОНУ ГОТОВНОСТИ
+task.spawn(function()
+    while true do
+        task.wait(0.3)
+        if AutoReadyTurn and cachedZone and cachedZone:IsDescendantOf(workspace) then
+            local hrp = CoolPlr.Character and CoolPlr.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                if (cachedZone.Position - hrp.Position).Magnitude <= 150 then
+                    task.wait(5)
+                    
+                    if AutoReadyTurn and cachedZone and cachedZone:IsDescendantOf(workspace) and CoolPlr.Character and CoolPlr.Character:FindFirstChild("HumanoidRootPart") then
+                        local currentHrp = CoolPlr.Character.HumanoidRootPart
+                        local angle = math.random() * math.pi * 2
+                        local offset = math.random() * 3
+                        
+                        currentHrp.CFrame = CFrame.new(cachedZone.Position + Vector3.new(math.cos(angle)*offset, 3, math.sin(angle)*offset))
+                        task.wait(4)
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- 🔄 АВТО НАЖАТИЕ ВЫБРАННЫХ КНОПОК МУЛЬТИ-ВЫБОРА
+task.spawn(function()
+    while true do
+        task.wait(0.1)
+        for keyName, isEnabled in pairs(SelectedKeys) do
+            if isEnabled then
+                pcall(function()
+                    local keyCode = Enum.KeyCode[keyName:upper()]
+                    VIM:SendKeyEvent(true, keyCode, false, game)
+                    task.wait(0.02)
+                    VIM:SendKeyEvent(false, keyCode, false, game)
+                end)
+            end
         end
     end
 end)
@@ -126,6 +206,7 @@ task.spawn(function()
     end
 end)
 
+-- 📌 ИНТЕРФЕЙС GUI
 local Gui = Instance.new("ScreenGui", CoolPlr.PlayerGui); Gui.Name = "BlockadeHub_Final"; Gui.ResetOnSpawn = false
 local OpenBtn = Instance.new("TextButton", Gui)
 OpenBtn.Size = UDim2.new(0, 50, 0, 50); OpenBtn.Position = UDim2.new(0.5, -25, 0.5, -25)
@@ -155,54 +236,139 @@ local function createBtn(p)
     return b
 end
 
-local TpB = createBtn(FarmP); local AtkB = createBtn(FarmP); local AutoEB = createBtn(FarmP); local ReadyB = createBtn(FarmP); local XmasB = createBtn(FarmP); local AstroB = createBtn(FarmP)
+local TpB = createBtn(FarmP); local AtkB = createBtn(FarmP); 
+
+-- 🔘 НАСТРОЙКА НОВОЙ "АВТО КНОПКИ" С МУЛЬТИ-ВЫБОРОМ
+local AutoButtonContainer = Instance.new("Frame", FarmP)
+AutoButtonContainer.Size = UDim2.new(1, 0, 0, 45)
+AutoButtonContainer.BackgroundTransparency = 1
+
+local AutoBtnMain = Instance.new("TextButton", AutoButtonContainer)
+AutoBtnMain.Size = UDim2.new(1, 0, 1, 0)
+AutoBtnMain.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+AutoBtnMain.TextColor3 = Color3.new(1, 1, 1)
+AutoBtnMain.Font = "GothamSemibold"
+AutoBtnMain.TextSize = 14
+AutoBtnMain.TextXAlignment = "Left"
+Instance.new("UICorner", AutoBtnMain).CornerRadius = UDim.new(0, 12)
+Instance.new("UIPadding", AutoBtnMain).PaddingLeft = UDim.new(0, 15)
+
+local AutoBtnScroll = Instance.new("ScrollingFrame", AutoBtnMain)
+AutoBtnScroll.Size = UDim2.new(1, 0, 0, 0)
+AutoBtnScroll.Position = UDim2.new(0, -15, 1, 5) -- Смещение из-за UIPadding
+AutoBtnScroll.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+AutoBtnScroll.Visible = false
+AutoBtnScroll.ZIndex = 25
+AutoBtnScroll.ScrollBarThickness = 4
+AutoBtnScroll.CanvasSize = UDim2.new(0, 0, 0, 425)
+Instance.new("UICorner", AutoBtnScroll).CornerRadius = UDim.new(0, 10)
+local AutoBtnList = Instance.new("UIListLayout", AutoBtnScroll)
+
+local function createKeyToggle(keyName)
+    local btn = Instance.new("TextButton", AutoBtnScroll)
+    btn.Size = UDim2.new(1, -4, 0, 35)
+    btn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Text = "Клавиша: [" .. keyName:upper() .. "]"
+    btn.Font = "GothamSemibold"
+    btn.TextSize = 13
+    btn.ZIndex = 26
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+    local function applyVisual()
+        btn.BackgroundColor3 = SelectedKeys[keyName] and Color3.fromRGB(0, 180, 50) or Color3.fromRGB(35, 35, 35)
+    end
+
+    btn.MouseButton1Click:Connect(function()
+        SelectedKeys[keyName] = not SelectedKeys[keyName]
+        applyVisual()
+    end)
+end
+
+local keysList = {"X", "T", "F", "H", "Y", "G", "v", "B", "Z", "R", "E", "Q"}
+for _, k in ipairs(keysList) do createKeyToggle(k) end
+
+local autoBtnOpen = false
+AutoBtnMain.MouseButton1Click:Connect(function()
+    autoBtnOpen = not autoBtnOpen
+    if autoBtnOpen then
+        AutoBtnScroll.Visible = true
+        TS:Create(AutoBtnScroll, TweenInfo.new(0.2), {Size = UDim2.new(1, 15, 0, 140)}):Play()
+    else
+        TS:Create(AutoBtnScroll, TweenInfo.new(0.2), {Size = UDim2.new(1, 15, 0, 0)}):Play()
+        task.wait(0.2)
+        if not autoBtnOpen then AutoBtnScroll.Visible = false end
+    end
+end)
+
+local ReadyB = createBtn(FarmP); local XmasB = createBtn(FarmP); local AstroB = createBtn(FarmP)
 local EspB = createBtn(VisP); local BinB = createBtn(SettP); local AfkBBtn = createBtn(SettP)
 
+-- 🌐 НАСТРОЙКА ДРОПДАУНА ЯЗЫКОВ С ПЛАВНОЙ АНИМАЦИЕЙ
 local LangCont = Instance.new("Frame", SettP); LangCont.Size = UDim2.new(1, 0, 0, 50); LangCont.BackgroundTransparency = 1
 local LangLab = Instance.new("TextLabel", LangCont); LangLab.Size = UDim2.new(0.5, 0, 1, 0); LangLab.Position = UDim2.new(0, 10, 0, 0); LangLab.BackgroundTransparency = 1; LangLab.TextColor3 = Color3.new(1, 1, 1); LangLab.Font = "GothamSemibold"
-local DropBtn = Instance.new("TextButton", LangCont); DropBtn.Size = UDim2.new(0.45, 0, 0, 32); DropBtn.Position = UDim2.new(0.55, -5, 0, 9); DropBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35); DropBtn.TextColor3 = Color3.new(1, 1, 1); DropBtn.ZIndex = 5; Instance.new("UICorner", DropBtn).CornerRadius = UDim.new(0, 8)
-local DropScroll = Instance.new("Frame", DropBtn); DropScroll.Size = UDim2.new(1, 0, 0, 0); DropScroll.Position = UDim2.new(0, 0, 1, 5); DropScroll.BackgroundColor3 = Color3.fromRGB(30, 30, 30); DropScroll.Visible = false; DropScroll.ZIndex = 10; Instance.new("UICorner", DropScroll)
 
-local function createOpt(txt, y, lang)
-    local o = Instance.new("TextButton", DropScroll); o.Size = UDim2.new(1, 0, 0, 35); o.Position = UDim2.new(0, 0, 0, y); o.BackgroundColor3 = Color3.fromRGB(40, 40, 40); o.TextColor3 = Color3.new(1, 1, 1); o.Text = txt; o.ZIndex = 11
-    o.MouseButton1Click:Connect(function() CurrentLang = lang; Dropped = false; DropScroll.Visible = false; updateUI() end)
+local DropBtn = Instance.new("TextButton", LangCont); DropBtn.Size = UDim2.new(0.45, 0, 0, 32); DropBtn.Position = UDim2.new(0.55, -5, 0, 9); DropBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35); DropBtn.TextColor3 = Color3.new(1, 1, 1); DropBtn.ZIndex = 5; Instance.new("UICorner", DropBtn).CornerRadius = UDim.new(0, 8)
+
+local DropScroll = Instance.new("ScrollingFrame", DropBtn)
+DropScroll.Size = UDim2.new(1, 0, 0, 0) -- Закрыт по умолчанию для плавной анимации
+DropScroll.Position = UDim2.new(0, 0, 1, 5)
+DropScroll.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+DropScroll.Visible = false
+DropScroll.ZIndex = 10
+DropScroll.ScrollBarThickness = 4
+DropScroll.CanvasSize = UDim2.new(0, 0, 0, 245) -- 7 языков * 35 height
+Instance.new("UICorner", DropScroll).CornerRadius = UDim.new(0, 8)
+local DropLayout = Instance.new("UIListLayout", DropScroll)
+
+local function createOpt(txt, lang)
+    local o = Instance.new("TextButton", DropScroll); o.Size = UDim2.new(1, -4, 0, 35); o.BackgroundColor3 = Color3.fromRGB(30, 30, 30); o.TextColor3 = Color3.new(1, 1, 1); o.Text = txt; o.Font = "GothamSemibold"; o.TextSize = 13; o.ZIndex = 11
+    Instance.new("UICorner", o).CornerRadius = UDim.new(0, 6)
+    o.MouseButton1Click:Connect(function() 
+        CurrentLang = lang
+        autoBtnOpen = false; AutoBtnScroll.Size = UDim2.new(1, 15, 0, 0); AutoBtnScroll.Visible = false
+        TS:Create(DropScroll, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, 0)}):Play()
+        task.wait(0.2)
+        DropScroll.Visible = false
+        updateUI() 
+    end)
 end
-createOpt("English", 0, "English"); createOpt("Русский", 35, "Русский")
+
+-- Семь языков (2 старых + 5 популярных новых)
+createOpt("Русский", "Русский")
+createOpt("English", "English")
+createOpt("Українська", "Українська")
+createOpt("Español", "Español")
+createOpt("Deutsch", "Deutsch")
+createOpt("Français", "Français")
+createOpt("Türkçe", "Türkçe")
+
+DropBtn.MouseButton1Click:Connect(function()
+    local targetOpen = not DropScroll.Visible
+    if targetOpen then
+        DropScroll.Visible = true
+        TS:Create(DropScroll, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, 140)}):Play()
+    else
+        TS:Create(DropScroll, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, 0)}):Play()
+        task.wait(0.2)
+        if not targetOpen then DropScroll.Visible = false end
+    end
+end)
 
 function updateUI()
-    local L = Langs[CurrentLang]
+    local L = Langs[CurrentLang] or Langs["English"]
     HubTitle.Text = L.Title; SideBtnFarm.Text = L.FarmT; SideBtnVis.Text = L.VisT; SideBtnSett.Text = L.SettT
     TpB.Text = L.AFarm .. ": " .. (Turn and "ON" or "OFF"); AtkB.Text = L.AAtk .. ": " .. (AttackTurn and "ON" or "OFF")
-    AutoEB.Text = L.AETxt .. ": " .. (AutoETurn and "ON" or "OFF")
+    AutoBtnMain.Text = L.ABtn
     ReadyB.Text = L.AReady .. ": " .. (AutoReadyTurn and "ON" or "OFF"); EspB.Text = L.ESP .. ": " .. (EspTurn and "ON" or "OFF")
     BinB.Text = L.Bind .. ": [" .. OpenKey.Name .. "]"; AfkBBtn.Text = L.AFK .. ": " .. (AfkTurn and "ON" or "OFF")
     XmasB.Text = L.AXmas .. ": " .. (AutoChristmas and "ON" or "OFF"); AstroB.Text = L.AAstro .. ": " .. (AutoAstro and "ON" or "OFF")
     LangLab.Text = L.Lang; DropBtn.Text = CurrentLang .. " ▼"
+    
     local function color(t) return t and Color3.fromRGB(0, 200, 80) or Color3.fromRGB(30, 30, 30) end
-    TpB.BackgroundColor3 = color(Turn); AtkB.BackgroundColor3 = color(AttackTurn); AutoEB.BackgroundColor3 = color(AutoETurn)
+    TpB.BackgroundColor3 = color(Turn); AtkB.BackgroundColor3 = color(AttackTurn)
     ReadyB.BackgroundColor3 = color(AutoReadyTurn); EspB.BackgroundColor3 = color(EspTurn); AfkBBtn.BackgroundColor3 = color(AfkTurn); XmasB.BackgroundColor3 = color(AutoChristmas); AstroB.BackgroundColor3 = color(AutoAstro)
 end
-
-task.spawn(function()
-    while true do
-        task.wait(10)
-        if AutoReadyTurn then
-            local hrp = CoolPlr.Character and CoolPlr.Character:FindFirstChild("HumanoidRootPart")
-            if hrp then
-                local targetZone = nil
-                for _, v in pairs(workspace:GetDescendants()) do
-                    if v:IsA("BasePart") and (v.Name:lower():find("ready") or v.Name:lower():find("zone")) then
-                        if (v.Position - hrp.Position).Magnitude <= 100 then targetZone = v; break end
-                    end
-                end
-                if targetZone then
-                    local angle = math.random() * math.pi * 2; local offset = math.random() * 3
-                    hrp.CFrame = CFrame.new(targetZone.Position + Vector3.new(math.cos(angle)*offset, 3, math.sin(angle)*offset))
-                end
-            end
-        end
-    end
-end)
 
 task.spawn(function()
     while true do
@@ -222,13 +388,11 @@ SideBtnVis.MouseButton1Click:Connect(function() FarmP.Visible = false; VisP.Visi
 SideBtnSett.MouseButton1Click:Connect(function() FarmP.Visible = false; VisP.Visible = false; SettP.Visible = true end)
 TpB.MouseButton1Click:Connect(function() Turn = not Turn; updateUI() end)
 AtkB.MouseButton1Click:Connect(function() AttackTurn = not AttackTurn; updateUI() end)
-AutoEB.MouseButton1Click:Connect(function() AutoETurn = not AutoETurn; updateUI() end)
 ReadyB.MouseButton1Click:Connect(function() AutoReadyTurn = not AutoReadyTurn; updateUI() end)
 AfkBBtn.MouseButton1Click:Connect(function() AfkTurn = not AfkTurn; updateUI() end)
 XmasB.MouseButton1Click:Connect(function() AutoChristmas = not AutoChristmas; updateUI() end)
 AstroB.MouseButton1Click:Connect(function() AutoAstro = not AutoAstro; updateUI() end)
 EspB.MouseButton1Click:Connect(function() EspTurn = not EspTurn; updateUI() end)
-DropBtn.MouseButton1Click:Connect(function() Dropped = not Dropped; DropScroll.Visible = Dropped; DropScroll.Size = Dropped and UDim2.new(1, 0, 0, 70) or UDim2.new(1, 0, 0, 0) end)
 BinB.MouseButton1Click:Connect(function() ChangingKey = true; BinB.Text = "..." end)
 
 local function toggleMain()
@@ -251,9 +415,6 @@ RunService.Heartbeat:Connect(function()
             if tick() - EnemyDetectedTime >= FarmDelay then CoolPlr.Character.HumanoidRootPart.CFrame = t.HumanoidRootPart.CFrame * CFrame.new(0, 0, 4) end
         else WaitingForFarm = false end
     else WaitingForFarm = false end
-    if AutoETurn and (tick() - lastESpam >= 1) then
-        lastESpam = tick(); VIM:SendKeyEvent(true, Enum.KeyCode.E, false, game); task.wait(0.05); VIM:SendKeyEvent(false, Enum.KeyCode.E, false, game)
-    end
     if AttackTurn and not AttackDebounce then
         AttackDebounce = true; VIM:SendMouseButtonEvent(0, 0, 0, true, game, 0); task.wait(0.05); VIM:SendMouseButtonEvent(0, 0, 0, false, game, 0); task.delay(0.5, function() AttackDebounce = false end)
     end
