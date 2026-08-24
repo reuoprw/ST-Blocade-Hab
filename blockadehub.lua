@@ -2,7 +2,7 @@
 -- ⚙️ НАСТРОЙКИ СКРИПТА
 -- ========================================================
 local HUB_NAME = "BLOCKADE HUB"
-local HUB_VERSION = "v1.8 PRO"
+local HUB_VERSION = "v0.8 BETA"
 local IMAGE_URL = "https://i.imgur.com/8Q3z4Y4.png"
 
 -- ========================================================
