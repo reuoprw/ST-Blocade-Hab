@@ -1,7 +1,7 @@
 -- ========================================================
 -- ⚙️ НАСТРОЙКИ СКРИПТА
 -- ========================================================
-local HUB_NAME = "𝚅𝚊𝚒𝚜𝙷𝚞𝚋"
+local HUB_NAME = "VaisHub"
 local HUB_VERSION = "v0.8 BETA"
 local IMAGE_URL = "https://i.imgur.com/8Q3z4Y4.png"
 
