@@ -2,7 +2,7 @@
 -- ⚙️ НАСТРОЙКИ СКРИПТА
 -- ========================================================
 local HUB_NAME = "VaisHub"
-local HUB_VERSION = "v0.8 BETA"
+local HUB_VERSION = "v1.9 Beta"
 local IMAGE_URL = "https://i.imgur.com/8Q3z4Y4.png"
 
 -- ========================================================
@@ -31,49 +31,56 @@ local Langs = {
         AFarm = "АВТО ФАРМ", AAtk = "АВТО АТАКА", ESP = "ВКЛЮЧИТЬ ESP", Bind = "КЛАВИША", Lang = "ЯЗЫК", 
         AFK = "АНТИ-АФК", AReady = "АВТО ГОТОВНОСТЬ", AVote = "АВТО ГОЛОСОВАНИЕ", KeySelector = "ВЫБОР КНОПОК ▼", AutoKeyTrigger = "АВТО КНОПКА",
         SpeedText = "СКОРОСТЬ", ThemeText = "ТЕМА МЕНЮ", AlphaText = "ПРОЗРАЧНОСТЬ",
-        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Состояние: Работает 🟢\n• Функций: Полный фарм-набор\n\nСпасибо за использование!"
+        KeyPrefix = "  Клавиша: [",
+        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Состояние: Работает 🟢\n• Было уменьшено кд фарма обновлен язык и добавлена клавиша C[cite: 2]\n\nСпасибо за использование!"
     },
     ["English"] = { 
         FarmT = "⚔️ Farm", VisT = "👁️ Visuals", SettT = "⚙️ Settings", VoteT = "🗳️ Voting", 
         AFarm = "AUTO FARM", AAtk = "AUTO ATTACK", ESP = "ENABLE ESP", Bind = "KEYBIND", Lang = "LANGUAGE", 
         AFK = "ANTI-AFK", AReady = "AUTO READY", AVote = "AUTO VOTE", KeySelector = "KEY SELECTOR ▼", AutoKeyTrigger = "AUTO KEY",
         SpeedText = "SPEED", ThemeText = "THEME", AlphaText = "TRANSPARENCY",
-        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Status: Working 🟢\n• Features: Full farm suite\n\nThank you for using!"
+        KeyPrefix = "  Key: [",
+        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Status: Working 🟢\n• Farm cooldown reduced, language updated, and C key added[cite: 2]\n\nThank you for using!"
     },
     ["Українська"] = { 
         FarmT = "⚔️ Фарм", VisT = "👁️ Візуали", SettT = "⚙️ Налаштування", VoteT = "🗳️ Голосування", 
         AFarm = "АВТО ФАРМ", AAtk = "АВТО АТАКА", ESP = "УВІМКНУТИ ESP", Bind = "КЛВІША", Lang = "МОВА", 
         AFK = "АНТИ-AFK", AReady = "АВТО ГОТОВНІСТЬ", AVote = "АВТО ГОЛОСУВАННЯ", KeySelector = "ВИБІР КНОПОК ▼", AutoKeyTrigger = "АВТО КНОПКА",
         SpeedText = "ШВИДКІСТЬ", ThemeText = "ТЕМА", AlphaText = "ПРОЗОРИСТЬ",
-        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Статус: Працює 🟢\n\nДякуємо за використання!"
+        KeyPrefix = "  Клавіша: [",
+        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Статус: Працює 🟢\n• Зменшено кд фарму, оновлено мову та додано клавішу C[cite: 2]\n\nДякуємо за використання!"
     },
     ["Español"] = { 
         FarmT = "⚔️ Farm", VisT = "👁️ Visuales", SettT = "⚙️ Ajustes", VoteT = "🗳️ Votación", 
         AFarm = "AUTO FARM", AAtk = "AUTO ATAQUE", ESP = "ACTIVAR ESP", Bind = "TECLA", Lang = "IDIOMA", 
         AFK = "ANTI-AFK", AReady = "AUTO LISTO", AVote = "AUTO VOTACIÓN", KeySelector = "SELECTOR DE TECLAS ▼", AutoKeyTrigger = "AUTO TECLA",
         SpeedText = "VELOCIDAD", ThemeText = "TEMA", AlphaText = "TRANSPARENCIA",
-        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Estado: Funcionando 🟢\n\n¡Gracias por usarlo!"
+        KeyPrefix = "  Tecla: [",
+        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Estado: Funcionando 🟢\n• Enfriamiento de granja reducido, idioma actualizado y tecla C agregada[cite: 2]\n\n¡Gracias por usarlo!"
     },
     ["Deutsch"] = { 
         FarmT = "⚔️ Farmen", VisT = "👁️ Visuelle", SettT = "⚙️ Einstellungen", VoteT = "🗳️ Abstimmung", 
         AFarm = "AUTO FARM", AAtk = "AUTO ANGRIFF", ESP = "ESP AKTIVIEREN", Bind = "TASTE", Lang = "SPRACHE", 
         AFK = "ANTI-AFK", AReady = "AUTO BEREIT", AVote = "AUTO ABSTIMMUNG", KeySelector = "TASTEN-AUSWAHL ▼", AutoKeyTrigger = "AUTO TASTE",
         SpeedText = "GESCHWINDIGKEIT", ThemeText = "THEMA", AlphaText = "TRANSPARENZ",
-        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Status: Läuft 🟢\n\nDanke fürs Nutzen!"
+        KeyPrefix = "  Taste: [",
+        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Status: Läuft 🟢\n• Farm-Abklingzeit reduziert, Sprache aktualisiert und C-Taste hinzugefügt[cite: 2]\n\nDanke fürs Nutzen!"
     },
     ["Français"] = { 
         FarmT = "⚔️ Ferme", VisT = "👁️ Visuels", SettT = "⚙️ Réglages", VoteT = "🗳️ Vote", 
         AFarm = "AUTO FARM", AAtk = "AUTO ATTAQUE", ESP = "ACTIVER ESP", Bind = "TOUCHE", Lang = "LANGUE", 
         AFK = "ANTI-AFK", AReady = "AUTO PRÊТ", AVote = "AUTO VOTE", KeySelector = "SÉLECTEUR DE TOUCHES ▼", AutoKeyTrigger = "AUTO TOUCHE",
         SpeedText = "VITESS", ThemeText = "THÈME", AlphaText = "TRANSPARENCE",
-        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Statut: Actif 🟢\n\nMerci !"
+        KeyPrefix = "  Touche: [",
+        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Statut: Actif 🟢\n• Recharge de ferme réduite, langue mise à jour et touche C ajoutée[cite: 2]\n\nMerci !"
     },
     ["Türkçe"] = { 
         FarmT = "⚔️ Farm", VisT = "👁️ Görseller", SettT = "⚙️ Ayarlar", VoteT = "🗳️ Oylama", 
         AFarm = "OTO FARM", AAtk = "OTO SALDIRI", ESP = "ESP AÇ", Bind = "TUŞ ATAMASI", Lang = "DİL", 
         AFK = "ANTI-AFK", AReady = "OTO HAZIR", AVote = "OTO OYLAMA", KeySelector = "TUŞ SEÇİCІ ▼", AutoKeyTrigger = "OTO TUŞ",
         SpeedText = "HIZ", ThemeText = "TEMA", AlphaText = "SAYDAMLIK",
-        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Durum: Çalışıyor 🟢\n\nKullandığınız için teşekkürler!"
+        KeyPrefix = "  Tuş: [",
+        infoText = "⚡ " .. HUB_NAME .. " (" .. HUB_VERSION .. ")\n\n• Durum: Çalışıyor 🟢\n• Farm bekleme süresi azaltıldı, dil güncellendi ve C tuşu eklendi[cite: 2]\n\nKullandığınız için teşekkürler!"
     }
 }
 
@@ -93,8 +100,8 @@ local CurrentLang = "Русский"
 local SelectedVoteMode = 0
 local SelectedSpeed = 16
 
--- Переменные автофарма
-local FarmDelay = 5 
+-- Переменные автофарма (КД 0.2 секунды)
+local FarmDelay = 0.2 
 local EnemyDetectedTime = 0
 local WaitingForFarm = false
 local AttackDebounce = false
@@ -102,8 +109,10 @@ local AttackDebounce = false
 local SelectedKeys = {
     X = false, T = false, F = false, H = false, Y = false, 
     G = false, v = false, B = false, Z = false, R = false, 
-    E = false, Q = false, U = false
+    E = false, Q = false, U = false, C = false
 }
+
+local keyButtonsMap = {}
 
 if CoolPlr.PlayerGui:FindFirstChild("BlockadeHub_Final") then
     CoolPlr.PlayerGui.BlockadeHub_Final:Destroy()
@@ -723,7 +732,7 @@ AutoBtnScroll.ZIndex = 50
 AutoBtnScroll.BorderSizePixel = 0
 AutoBtnScroll.ScrollBarThickness = 3
 AutoBtnScroll.ScrollBarImageColor3 = Color3.fromRGB(0, 180, 255)
-AutoBtnScroll.CanvasSize = UDim2.new(0, 0, 0, 460)
+AutoBtnScroll.CanvasSize = UDim2.new(0, 0, 0, 500)
 AutoBtnScroll.LayoutOrder = 2
 table.insert(allScrollFrames, AutoBtnScroll)
 
@@ -736,12 +745,15 @@ local function createKeyToggle(keyName)
     btn.Size = UDim2.new(1, -6, 0, 32)
     btn.BackgroundColor3 = Color3.fromRGB(28, 31, 43)
     btn.TextColor3 = Color3.fromRGB(200, 205, 220)
-    btn.Text = "  Клавиша: [" .. keyName:upper() .. "]"
+    local L = Langs[CurrentLang] or Langs["English"]
+    btn.Text = (L.KeyPrefix or "  Клавиша: [") .. keyName:upper() .. "]"
     btn.Font = Enum.Font.GothamSemibold
     btn.TextSize = 12
     btn.TextXAlignment = Enum.TextXAlignment.Left
     btn.ZIndex = 51
     Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    
+    keyButtonsMap[keyName] = btn
     
     local function applyVisual() 
         btn.BackgroundColor3 = SelectedKeys[keyName] and activeThemeColor or Color3.fromRGB(28, 31, 43)
@@ -753,7 +765,7 @@ local function createKeyToggle(keyName)
     end)
 end
 
-for _, k in ipairs({"X", "T", "F", "H", "Y", "G", "v", "B", "Z", "R", "E", "Q", "U"}) do 
+for _, k in ipairs({"X", "T", "F", "H", "Y", "G", "v", "B", "Z", "R", "E", "Q", "U", "C"}) do 
     createKeyToggle(k) 
 end
 
@@ -983,6 +995,12 @@ function updateUI()
     themeDropdownRef.Label.Text = "  " .. L.ThemeText
     alphaDropdownRef.Label.Text = "  " .. L.AlphaText
     langDropdownRef.Label.Text = "  " .. L.Lang
+    
+    for kName, btnObj in pairs(keyButtonsMap) do
+        if btnObj then
+            btnObj.Text = (L.KeyPrefix or "  Клавиша: [") .. kName:upper() .. "]"
+        end
+    end
     
     for _, mode in pairs(rawVoteModes) do
         local btn = voteButtonsMap[mode]
